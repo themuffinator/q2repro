@@ -51,6 +51,10 @@ env:
     -Dwrap_mode=nofallback
     --force-fallback-for=fmt,jsoncpp,openal-soft,ffmpeg
 
+concurrency:
+  group: ci-build-${{ github.event_name }}-${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_type == 'branch')) && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   mingw:
     runs-on: ubuntu-24.04
