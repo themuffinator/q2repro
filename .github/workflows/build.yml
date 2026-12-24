@@ -51,8 +51,13 @@ env:
     -Dwrap_mode=nofallback
     --force-fallback-for=fmt,jsoncpp,openal-soft,ffmpeg
 
+concurrency:
+  group: ci-build-${{ github.event_name }}-${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_type == 'branch')) && github.ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   mingw:
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     strategy:
       matrix:
@@ -86,6 +91,7 @@ jobs:
           meson compile -C builddir
 
   msvc:
+    timeout-minutes: 120
     runs-on: windows-latest
     strategy:
       matrix:
@@ -130,10 +136,12 @@ jobs:
       - name: Upload
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 5
           name: q2pro-rr-windows-${{ matrix.arch }}-${{env.GITHUB_SHA_SHORT}}
           path: installdir/
 
   linux:
+    timeout-minutes: 120
     runs-on: ubuntu-24.04
     strategy:
       matrix:
@@ -179,10 +187,12 @@ jobs:
       - name: Upload
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 5
           name: q2pro-rr-linux-${{ matrix.cc }}-x86_64-${{env.GITHUB_SHA_SHORT}}
           path: installdir/
 
   macos:
+    timeout-minutes: 120
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
